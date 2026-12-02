@@ -14,12 +14,18 @@ Statically inlines composite GitHub Actions into workflow files.
 
 **inline-actions** pre-processes workflow files by replacing `uses:` references to composite actions — both local paths and remote Git repository URLs — with the action's individual steps.
 
-It exists as a workaround for a combination of long-standing bugs in Gitea and its ACT runner that cause composite action sub-steps to be invisible in the UI and their output to be hidden, making CI pipelines difficult to debug:
+It exists as a workaround for a long-standing limitation in Gitea: composite action sub-steps are not shown as individual steps in the UI. The whole composite action appears as a single opaque step, with all sub-step output merged into that step's log, which makes CI pipelines difficult to debug.
 
-- [go-gitea/gitea#24604](https://github.com/go-gitea/gitea/issues/24604) — root cause: Gitea pre-parses workflow steps statically before execution, making composite action sub-steps structurally invisible to the UI
-- [go-gitea/gitea#31397](https://github.com/go-gitea/gitea/issues/31397) — composite action steps show incorrect status (first step immediately "success", remaining steps "skip")
-- [gitea/act_runner#567](https://gitea.com/gitea/act_runner/issues/567) — act_runner does not correctly track composite sub-step results
-- [gitea/act_runner#809](https://gitea.com/gitea/act_runner/issues/809) — act_runner does not emit structured log markers needed for the Gitea UI to display composite sub-steps
+Related upstream issues and their status, last verified on **2026-12-02** against Gitea 28.4.0 and `gitea/act_runner:latest` (v0.6.1), in both host and Docker (`gitea/runner-images`) runner modes:
+
+| Issue | Description | Status |
+|-------|-------------|--------|
+| [go-gitea/gitea#24604](https://github.com/go-gitea/gitea/issues/24604) | Root cause: Gitea pre-parses workflow steps statically before execution, making composite action sub-steps structurally invisible to the UI | **Still reproduces** — the composite action is a single step in the UI |
+| [go-gitea/gitea#31397](https://github.com/go-gitea/gitea/issues/31397) | Composite action steps show incorrect status (first step immediately "success", remaining steps "skip") | Not reproduced — the single composite step gets the correct overall status (success and failure) |
+| [gitea/act_runner#567](https://gitea.com/gitea/act_runner/issues/567) | act_runner does not correctly track composite sub-step results | Not reproduced — failures, step outputs, `continue-on-error`, `if: failure()` and `if: always()` all behave correctly inside composite actions |
+| [gitea/act_runner#809](https://gitea.com/gitea/act_runner/issues/809) | act_runner does not emit structured log markers needed for the Gitea UI to display composite sub-steps | Mostly not reproduced — sub-step output is visible and wrapped in `::group::` markers, but it is part of the parent step's log, not shown per sub-step |
+
+Inlining the composite action into the workflow resolves the remaining gap: every sub-step gets its own entry, status and log in the Gitea UI.
 
 ## Directory Convention
 
