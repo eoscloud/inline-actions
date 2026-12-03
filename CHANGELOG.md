@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.8](https://github.com/eoscloud/inline-actions/compare/v1.2.7...v1.2.8) (2026-12-03)
+
+
+### Documentation
+
+* document current status of upstream Gitea issues ([72e96d7](https://github.com/eoscloud/inline-actions/commit/72e96d7da27b90e2cca222a33f9c26899ef5f8ae))
+
 ## [1.2.7](https://github.com/eoscloud/inline-actions/compare/v1.2.6...v1.2.7) (2026-05-18)
 
 
